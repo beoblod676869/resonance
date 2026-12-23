@@ -729,7 +729,8 @@
         font-size: clamp(11px, 3.2vw, 16px);
       }
     }
-  </style>
+  .diagnostic{max-width:900px;margin:auto;padding:clamp(14px,4vw,40px);background:white;border:1px solid #dfe4dc;border-radius:22px}.diagnostic h1{margin-top:8px}.diagnostic p,.diagnostic h3,.diagnostic details{margin:14px 0}.diagnostic summary{font-weight:bold;cursor:pointer}.scale,.results{display:flex;flex-wrap:wrap;gap:8px}.scale span,.results div{background:#edf5ee;border-radius:12px;padding:8px 12px}.scale b{color:#206958}.diagnostic table{width:100%;border-collapse:collapse;margin:15px 0}.diagnostic th,.diagnostic td{text-align:center;padding:8px 3px;border-bottom:1px solid #ddd}.diagnostic th:first-child{text-align:left}.diagnostic tbody th{font-weight:normal}.diagnostic select{padding:5px;min-width:45px}.results div{flex:1}.results strong{display:block}.diagnostic .noPrint p{font-size:.9em}@media print{body:has(.diagnostic) :is(header,footer,.noPrint){display:none!important}.diagnostic{padding:0;border:0;font:10pt/1.2 sans-serif}.diagnostic h1{font-size:18pt}.diagnostic select{min-height:0;border:0;appearance:none}.diagnostic tr{break-inside:avoid}.diagnostic th,.diagnostic td{padding:3px}}
+</style>
   <header>
     <button class="logo" onclick="home()"><b>♫</b>Созвучие</button
     ><button onclick="about.showModal()" aria-label="Педагогу">
@@ -775,7 +776,7 @@
   <main id="app"></main>
   <footer>
     Музыкальные упражнения для групповых занятий
-    <span>Созвучие &nbsp; / &nbsp; 0.5.1</span>
+    <span>Созвучие &nbsp; / &nbsp; 0.6</span>
   </footer>
   <dialog id="breakBox"></dialog>
   <dialog id="prefs">
@@ -1060,11 +1061,54 @@
       app.innerHTML = s;
       scrollTo(0, 0);
     }
+const criteria = [
+ 'Удерживает внимание на задании не менее 5 минут.',
+ 'Выполняет инструкцию из 2–3 шагов без повторных объяснений.',
+ 'Узнаёт и называет материал занятий (эмоцию, настроение).',
+ 'Строит фразу из 4–5 слов по ситуации или картинке.',
+ 'Точно повторяет последовательность движений по образцу.',
+ 'Вступает в контакт с педагогом, в том числе по своей инициативе.',
+ 'Спокойно работает рядом с другими детьми.',
+ 'Переносит выученное на занятиях в новую бытовую ситуацию.',
+ 'Завершает начатое задание без напоминаний.'
+];
+const scale = ['Не проявляется','Редко','Проявляется часто','Устойчиво и самостоятельно'];
+const ratings = criteria.map(()=>[null,null]);
+function scoreField(row,col) {
+ const label = (col ? 'После' : 'До')+' — '+criteria[row];
+ return `<select aria-label="${label}" onchange="recordScore(${row},${col},this.value)"><option value="">—</option>${scale.map((text,value)=>`<option value="${value}" ${ratings[row][col]===value?'selected':''}>${value}</option>`).join('')}</select>`;
+}
+function recordScore(row,col,value) {
+ ratings[row][col] = value==='' ? null : Number(value);
+ showTotals();
+}
+function showTotals() {
+ const totals=[0,1].map(col=>{
+  const filled=ratings.map(pair=>pair[col]).filter(v=>v!==null);
+  const complete=filled.length===criteria.length;
+  $('total'+col).textContent=complete?filled.reduce((a,b)=>a+b,0)+' из 27':'Заполнено '+filled.length+' из 9';
+  return complete?filled.reduce((a,b)=>a+b,0):null;
+ });
+ const delta=totals[1]-totals[0];
+ $('changeScore').textContent=totals.includes(null)?'Заполните обе колонки оценок — здесь появится динамика развития ребёнка.':delta===0?'Сумма баллов не изменилась.':'Изменение суммы баллов за период наблюдения: '+(delta>0?'+':'−')+Math.abs(delta)+'.';
+}
+function diagnostics(){
+ renderView(`<div class="row top noPrint">${btn('← К упражнениям','home()')}</div><section class="diagnostic">
+ <div class="tag">Для педагога</div><h1>Диагностика</h1><h2>Карта наблюдения за ребёнком</h2>
+ <p>Оцените каждый показатель по наблюдениям за одним ребёнком. Колонку «До» заполните перед знакомством со сборником. Колонку «После» — после прохождения модулей, на третьем месяце использования.</p>
+ <details open><summary>Как проводить наблюдение</summary><p>Наблюдайте за ребёнком на обычном занятии, без давления. Например, предложите назвать настроение музыки и повторить движения по образцу. Для каждой оценки учитывайте, как часто ребёнок проявляет навык и насколько самостоятельно это делает. Перенос навыка оценивайте по наблюдению в бытовой ситуации.</p></details>
+ <h3>Шкала наблюдения</h3><div class="scale">${scale.map((v,i)=>`<span><b>${i}</b> ${v}</span>`).join('')}</div>
+ <table><thead><tr><th scope="col">Критерии и показатели</th><th scope="col">До</th><th scope="col">После</th></tr></thead><tbody>${criteria.map((v,i)=>`<tr><th scope="row">${i+1}. ${v}</th><td>${scoreField(i,0)}</td><td>${scoreField(i,1)}</td></tr>`).join('')}</tbody></table>
+ <h3>Результаты наблюдения</h3><div class="results" aria-live="polite"><div>До внедрения сборника<strong id="total0"></strong></div><div>После внедрения сборника<strong id="total1"></strong></div></div><p id="changeScore" role="status"></p>
+ <div class="noPrint"><p>При обновлении страницы оценки сбросятся. После первого наблюдения сохраните бланк через печать в PDF. На третьем месяце перенесите оценки «До» из бланка и заполните «После».</p>${btn('Распечатать бланк / сохранить PDF','window.print()')}</div></section>`);
+ showTotals();
+}
+
     function home(t = tab) {
 
       tab = t;
       renderView(
-        `<section class="hero">${fox}<div class="copy"><div class="tag">Музыкальные упражнения</div><h1>В ритме эмоций</h1><p>Слушаем музыку, учимся замечать свои чувства и выражать их в движении.</p></div></section><nav>${["Эмоции", "Саморегуляция"].map((a, i) => btn("<span>0" + (i + 1) + "</span>" + a, "home(" + i + ")", tab === i ? "on" : "")).join("")}</nav><div class="grid">${data.map(([a, b], i) => (i < 3 === (tab === 0) ? btn(art(i) + `<div class="details"><strong>${a}</strong><small>${b}</small><div class="go">Открыть <b>→</b></div></div>`, "intro(" + i + ")", "card") : "")).join("")}</div>`,
+        `<section class="hero">${fox}<div class="copy"><div class="tag">Музыкальные упражнения</div><h1>В ритме эмоций</h1><p>Слушаем музыку, учимся замечать свои чувства и выражать их в движении.</p></div></section><nav>${["Эмоции", "Саморегуляция"].map((a, i) => btn("<span>0" + (i + 1) + "</span>" + a, "home(" + i + ")", tab === i ? "on" : "")).join("")}${btn("Диагностика","diagnostics()")}</nav><div class="grid">${data.map(([a, b], i) => (i < 3 === (tab === 0) ? btn(art(i) + `<div class="details"><strong>${a}</strong><small>${b}</small><div class="go">Открыть <b>→</b></div></div>`, "intro(" + i + ")", "card") : "")).join("")}</div>`,
       );
     }
     function instructions() {
