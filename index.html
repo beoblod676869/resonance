@@ -775,7 +775,7 @@
   <main id="app"></main>
   <footer>
     Музыкальные упражнения для групповых занятий
-    <span>Созвучие &nbsp; / &nbsp; 0.5</span>
+    <span>Созвучие &nbsp; / &nbsp; 0.5.1</span>
   </footer>
   <dialog id="breakBox"></dialog>
   <dialog id="prefs">
@@ -805,8 +805,7 @@
   <dialog id="about">
     <h2>Как провести занятие</h2>
     <p>
-      В разделе «Мой урок» можно составить и распечатать план. Для отдельного
-      занятия выберите упражнение и прочитайте подсказку. Нажмите «Начать
+      Выберите упражнение и прочитайте подсказку. Нажмите «Начать
       занятие», чтобы оставить на экране только задание для класса.
     </p>
     <p>
@@ -882,34 +881,6 @@
         ],
       ][k];
       return `<g><ellipse cx="74" cy="148" rx="45" ry="5" fill="#254e4922"/><circle cx="74" cy="78" r="63" fill="${floor}"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${legs}" stroke="#28485a" stroke-width="12"/><path d="${arms}" stroke="#974d32" stroke-width="11"/><path d="${arms}" stroke="#ffbf90" stroke-width="9"/></g><path fill="${shirt}" d="M56 ${y + 24}Q74 ${y + 15} 92 ${y + 24}l5 39Q75 ${y + 72} 51 ${y + 63}Z"/><g transform="translate(${x} ${y}) rotate(${angle})"><circle r="25" fill="#613c35"/><circle cy="3" r="23" fill="#ffbf90"/><path fill="#613c35" d="M-24 0Q-25 -25 0 -25Q25 -26 24 1Q15 -4 9 -15Q-2 -3 -24 0"/><g stroke="#452e30" stroke-width="3" fill="none" stroke-linecap="round"><path d="${k === 2 ? "M-14 3q4 5 8 0M6 3q4 5 8 0" : "M-9 3v2M9 3v2"}"/><path d="${["M-7 12q7 10 14 0", "M-6 16q6 -7 12 0", "M-5 13q5 4 10 0"][k]}"/></g></g></g>`;
-    }
-    function danceCards() {
-      return (
-        '<div class="dances">' +
-        dances
-          .map((name, k) =>
-            btn(
-              `<svg viewBox="0 0 148 160" aria-hidden="true">${dancer(k)}</svg>${name}`,
-              "pickDance(this," + k + ")",
-              "dance",
-            ),
-          )
-          .join("") +
-        "</div>"
-      );
-    }
-    function pickDance(b, k) {
-      app.querySelectorAll(".dance").forEach((x) => {
-        x.classList.toggle("selected", x === b);
-        x.setAttribute("aria-pressed", String(x === b));
-      });
-      say(
-        [
-          "Можно подпрыгнуть и поднять руки.",
-          "Можно опустить плечи и шагать медленно.",
-          "Можно плавно покачиваться и вести руками.",
-        ][k],
-      );
     }
     function completeActivity() {
       n = data[id][3];
@@ -1073,7 +1044,7 @@
       [
         "Музыка и тишина",
         "Послушайте музыку, а затем звуки вокруг.",
-        "Включите музыку. Дети могут закрыть глаза. После отрывка музыка выключится автоматически. В течение 20–30 секунд дети слушают окружающие звуки. После сигнала обсудите впечатления. Проведите 3–4 круга. Длительность можно изменить в разделе «Мой урок».",
+        "Включите музыку. Дети могут закрыть глаза. После отрывка музыка выключится автоматически. В течение 20–30 секунд дети слушают окружающие звуки. После сигнала обсудите впечатления. Проведите 3–4 круга.",
         4,
       ],
     ];
@@ -1090,17 +1061,17 @@
       scrollTo(0, 0);
     }
     function home(t = tab) {
-      pos = -1;
+
       tab = t;
       renderView(
-        `<section class="hero">${fox}<div class="copy"><div class="tag">Музыкальные упражнения</div><h1>В ритме эмоций</h1><p>Слушаем музыку, учимся замечать свои чувства и выражать их в движении.</p></div></section><nav>${["Эмоции", "Саморегуляция"].map((a, i) => btn("<span>0" + (i + 1) + "</span>" + a, "home(" + i + ")", tab === i ? "on" : "")).join("")}${btn("Мой урок" + (queue.length ? " · " + queue.length : ""), "planner()", "planLink")}</nav><div class="grid">${data.map(([a, b], i) => (i < 3 === (tab === 0) ? btn(art(i) + `<div class="details"><strong>${a}</strong><small>${b}</small><div class="go">Открыть <b>→</b></div></div>`, "intro(" + i + ")", "card") : "")).join("")}</div>`,
+        `<section class="hero">${fox}<div class="copy"><div class="tag">Музыкальные упражнения</div><h1>В ритме эмоций</h1><p>Слушаем музыку, учимся замечать свои чувства и выражать их в движении.</p></div></section><nav>${["Эмоции", "Саморегуляция"].map((a, i) => btn("<span>0" + (i + 1) + "</span>" + a, "home(" + i + ")", tab === i ? "on" : "")).join("")}</nav><div class="grid">${data.map(([a, b], i) => (i < 3 === (tab === 0) ? btn(art(i) + `<div class="details"><strong>${a}</strong><small>${b}</small><div class="go">Открыть <b>→</b></div></div>`, "intro(" + i + ")", "card") : "")).join("")}</div>`,
       );
     }
     function instructions() {
       pauseLesson(true);
     }
     function intro(i) {
-      pos = -1;
+
       id = i;
       renderView(
         `<div class="row top">${btn("← Все упражнения", "home()")}</div><div class="stage"><div class="tag">Педагогу</div><h1>${data[i][0]}</h1><div class="visual">${art(i)}</div><p>${data[i][2]}</p><div class="row">${btn("Начать занятие →", "start()", "primary")}</div></div>`,
@@ -1164,7 +1135,7 @@
       let [title, desc, help, count] = data[id],
         body = "";
       if (n >= count) {
-        if (pos >= 0) return finishItem();
+
         renderView(
           `<section class="stage"><h1>Занятие завершено</h1><p>${title}</p><div class="row">${btn("Повторить", "start()")}${btn("К упражнениям", "home()", "primary")}</div></section>`,
         );
@@ -1199,11 +1170,7 @@
             )
             .join("") +
           "</div>";
-      if (id === 2)
-        body =
-          audioTag(31 + n) +
-          "<p>Какой танец подходит к музыке?</p>" +
-          danceCards();
+      if (id === 2) body = audioTag(31 + n);
       if (id === 3) {
         title = sub[n];
         desc = cues[n];
@@ -1221,7 +1188,7 @@
         desc = "";
       }
       renderView(
-        `<div class="row top">${pos >= 0 ? btn("← К плану", "planner()") + "<strong>Урок · " + (pos + 1) + " из " + queue.length + "</strong>" : btn("← К упражнениям", "home()")}${btn("Для педагога", "pauseLesson(true)")}</div><section class="stage"><div class="tag">${id === 8 ? "Круг " + (n + 1) + " из 4" : count > 1 ? n + 1 + " из " + count : "Созвучие"}</div><h1>${title}</h1>${desc ? "<p>" + desc + "</p>" : ""}${body}<div id="trouble" role="status"></div><div role="status" id="feedback" class="feedback"></div>${id >= 7 ? "" : '<div class="row">' + (n ? btn("← Назад", "n--;round()") : "") + btn(n === count - 1 ? "Завершить" : "Дальше →", "n++;round()", "primary") + "</div>"}</section>`,
+        `<div class="row top">${btn("← К упражнениям", "home()")}${btn("Для педагога", "pauseLesson(true)")}</div><section class="stage"><div class="tag">${id === 8 ? "Круг " + (n + 1) + " из 4" : count > 1 ? n + 1 + " из " + count : "Созвучие"}</div><h1>${title}</h1>${desc ? "<p>" + desc + "</p>" : ""}${body}<div id="trouble" role="status"></div><div role="status" id="feedback" class="feedback"></div>${id >= 7 ? "" : '<div class="row">' + (n ? btn("← Назад", "n--;round()") : "") + btn(n === count - 1 ? "Завершить" : "Дальше →", "n++;round()", "primary") + "</div>"}</section>`,
       );
       syncVolume();
       media().forEach(watch);
@@ -1454,113 +1421,17 @@
         playing = media().filter((m) => !m.paused);
       freeze();
       let box = $("breakBox");
-      box.innerHTML = `<h2>${help ? data[id][0] : "Пауза"}</h2><p>${help ? data[id][2] : "Продолжим, когда все будут готовы."}</p><div class="row">${btn("Продолжить", "this.closest(&quot;dialog&quot;).close()", "primary")}${pos >= 0 && pos + 1 < queue.length ? btn("Пропустить упражнение", "skipItem()") : ""}</div>`;
+      box.innerHTML = `<h2>${help ? data[id][0] : "Пауза"}</h2><p>${help ? data[id][2] : "Продолжим, когда все будут готовы."}</p><div class="row">${btn("Продолжить", "this.closest(&quot;dialog&quot;).close()", "primary")}</div>`;
       box.onclose = () => {
         if (running) runClock();
         else playing.filter((m) => m.isConnected).forEach(resumeMedia);
       };
       box.showModal();
     }
-    const key = "resonance.lesson.v1",
-      ranges = [
-        [60, 90, 120],
-        [300, 360, 420],
-        [20, 25, 30],
-        [30, 60, 90, 120],
-      ];
-    let queue = [],
-      pos = -1,
-      times = [60, 300, 25, 60],
-      saved = false,
-      deadline = 0;
-    try {
-      const obj = JSON.parse(localStorage.getItem(key));
-      if (
-        obj &&
-        Array.isArray(obj.queue) &&
-        obj.queue.every((i) => Number.isInteger(i) && data[i])
-      )
-        queue = [...new Set(obj.queue)];
-      if (obj?.times?.length === 3) obj.times.push(60);
-      if (obj && ranges.every((r, i) => r.includes(obj.times?.[i])))
-        times = obj.times;
-    } catch {}
-    function save() {
-      try {
-        localStorage.setItem(key, JSON.stringify({ queue, times }));
-        saved = true;
-      } catch {
-        saved = false;
-      }
-    }
+    const times = [60,300,25,60];
     function duration(x) {
       return x % 60 === 0 ? x / 60 + " мин" : x + " с";
     }
-    function timing(i) {
-      return i === 7
-        ? "Слушание " +
-            duration(times[0]) +
-            " · Рисование " +
-            duration(times[1])
-        : i === 8
-          ? "Музыка " + duration(times[3]) + " · Тишина " + duration(times[2])
-          : "";
-    }
-    function selectTime(i, label) {
-      return `<label>${label}<select onchange="times[${i}]=Number(this.value);save();planner()">${ranges[i].map((x) => `<option value="${x}" ${x === times[i] ? "selected" : ""}>${duration(x)}</option>`).join("")}</select></label>`;
-    }
-    function toggleItem(i) {
-      if (queue.includes(i)) queue.splice(queue.indexOf(i), 1);
-      else queue.push(i);
-      save();
-      planner();
-    }
-    function moveItem(i, d) {
-      let k = i + d;
-      if (k < 0 || k >= queue.length) return;
-      [queue[i], queue[k]] = [queue[k], queue[i]];
-      save();
-      planner();
-    }
-    function printLesson() {
-      const closed = [...document.querySelectorAll("details:not([open])")];
-      closed.forEach((d) => (d.open = true));
-      window.print();
-      closed.forEach((d) => (d.open = false));
-    }
-    function planner() {
-      pos = -1;
-      save();
-      const control = (name, action, symbol, disabled = false) =>
-        `<button aria-label="${name}" onclick="${action}" ${disabled ? "disabled" : ""}>${symbol}</button>`;
-      renderView(`<div class="row top">${btn("← К упражнениям", "home()")}<small>${saved ? "План сохранён в этом браузере" : "План доступен до закрытия страницы"}</small></div>
- <div class="planner"><section><div class="tag">Для педагога</div><h2>Выберите упражнения</h2>
- ${data.map(([name], i) => `${i === 0 || i === 3 ? "<h3>" + (i ? "02 · Саморегуляция" : "01 · Эмоции") + "</h3>" : ""}<button class="pick" aria-pressed="${queue.includes(i)}" onclick="toggleItem(${i})"><b style="background:${colors[i]}">${queue.includes(i) ? "✓" : "+"}</b>${name}</button>`).join("")}</section>
- <section class="lesson"><div class="tag">Созвучие · План занятия</div><h2>Мой урок · ${queue.length}</h2>
- ${queue.length ? queue.map((i, k) => `<article><div class="line"><strong>${k + 1}. ${data[i][0]}</strong><div class="actions">${control("Выше — " + data[i][0], "moveItem(" + k + ",-1)", "↑", !k)}${control("Ниже — " + data[i][0], "moveItem(" + k + ",1)", "↓", k === queue.length - 1)}${control("Убрать — " + data[i][0], "toggleItem(" + i + ")", "×")}</div></div><small>${timing(i)}</small><details><summary>Как провести</summary><p>${data[i][2]}</p></details></article>`).join("") : '<p class="hint">Нажмите «+» у первого упражнения. Добавьте остальные в нужном порядке.</p>'}
- <div class="options">${queue.includes(7) ? selectTime(0, "Слушание") + selectTime(1, "Рисование") : ""}${queue.includes(8) ? selectTime(3, "Музыка") + selectTime(2, "Тишина") : ""}</div>
- ${queue.length ? '<div class="row">' + btn("Начать урок →", "runItem(0)", "primary") + btn("Распечатать план", "printLesson()") + "</div>" : ""}
- </section></div>`);
-    }
-    function runItem(i) {
-      pos = i;
-      id = queue[i];
-      tab = Number(id >= 3);
-      start();
-    }
-    function finishItem() {
-      const more = pos + 1 < queue.length;
-      renderView(`<section class="stage"><div class="tag">Упражнение ${pos + 1} из ${queue.length}</div><h1>${more ? "Дальше — " + data[queue[pos + 1]][0] : "Урок завершён"}</h1>
- ${more ? '<div class="visual">' + art(queue[pos + 1]) + "</div>" : ""}
- <div class="row">${btn("К плану", "planner()")}${btn("Повторить упражнение", "start()")}${more ? btn("Продолжить →", "runItem(pos+1)", "primary") : btn("К упражнениям", "home()", "primary")}</div></section>`);
-    }
-
-    function skipItem() {
-      $("breakBox").onclose = null;
-      $("breakBox").close();
-      runItem(pos + 1);
-    }
-
     document.addEventListener("keydown", (e) => {
       if (
         e.code === "Space" &&
