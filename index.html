@@ -684,6 +684,51 @@
         gap: 3px;
       }
     }
+    .stage button.wrong:disabled {
+      background: #ffdfdc;
+      border: 2px solid #c33b35;
+      color: #842825;
+      opacity: 1;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .wrong:after {
+      content: " ×";
+      font-weight: bold;
+    }
+    .dances {
+      margin: 18px auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 740px;
+    }
+    .stage .dance {
+      padding: 10px 4px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 8px;
+    }
+    .dance svg {
+      width: 100%;
+      max-width: 180px;
+    }
+    .dance.selected {
+      box-shadow: inset 0 0 0 2px #206958;
+    }
+    #trouble:not(:empty) {
+      padding: 12px;
+      color: #863523;
+    }
+    @media (max-width: 600px) {
+      .dances {
+        gap: 4px;
+      }
+      .stage .dance {
+        font-size: clamp(11px, 3.2vw, 16px);
+      }
+    }
   </style>
   <header>
     <button class="logo" onclick="home()"><b>♫</b>Созвучие</button
@@ -730,7 +775,7 @@
   <main id="app"></main>
   <footer>
     Музыкальные упражнения для групповых занятий
-    <span>Созвучие &nbsp; / &nbsp; 0.4</span>
+    <span>Созвучие &nbsp; / &nbsp; 0.5</span>
   </footer>
   <dialog id="breakBox"></dialog>
   <dialog id="prefs">
@@ -750,9 +795,11 @@
         id="repeat"
         type="checkbox"
         checked
-        onchange="if ($('film')) $('film').loop = this.checked;"
+        onchange="
+          if ($('film') && !$('film').controls) $('film').loop = this.checked;
+        "
       />
-      Повторять видео</label
+      Повторять мультфильмы</label
     ><button class="primary" onclick="prefs.close()">Готово</button>
   </dialog>
   <dialog id="about">
@@ -803,7 +850,137 @@
     const note = (x, y, r = 0, c = "#265a51") =>
       `<g transform="translate(${x} ${y}) rotate(${r})" fill="${c}"><ellipse rx="9" ry="7"/><path d="M5 0v-32l20 4v9l-14 -3V0Z"/></g>`;
     const fox = `<svg viewBox="0 0 470 275" aria-hidden="true"><circle cx="266" cy="152" r="128" fill="#b8dfcb"/><path fill="#8dc4a9" d="M0 275Q65 178 213 236T470 140V275"/><path fill="#649e87" d="M333 275Q445 145 470 218V275"/><g transform="translate(260 168) rotate(7)"><path fill="#e87536" d="M-80 120Q-62 24 0 24T83 120"/><path fill="#fff1d2" d="M-49 120Q-39 49 0 49T48 120"/><path d="M-99 -6Q-116 -134 0 -134T99 -6" fill="none" stroke="#234e4b" stroke-width="18"/><path fill="#f58943" d="M-93 -22Q-105 -134 -85 -120L-30 -79Q0 -88 30 -79L85 -120Q105 -134 93 -22L110 14Q77 76 0 79Q-77 76 -110 14Z"/><path fill="#ab5033" d="M-80 -43L-85 -98L-43 -67M80 -43L85 -98L43 -67"/><path fill="#fff4d8" d="M-110 14Q-39 -1 0 39Q39 -1 110 14Q77 76 0 79Q-77 76 -110 14"/><path stroke="#392f30" stroke-width="6" stroke-linecap="round" fill="none" d="M-59 -6q13 17 26 0M33 -6q13 17 26 0M-10 48q10 10 20 0"/><path fill="#393736" d="M-14 30Q0 22 14 30Q0 53 -14 30"/><g fill="#234e4b"><rect x="-123" y="-49" width="38" height="80" rx="18"/><rect x="85" y="-49" width="38" height="80" rx="18"/></g><path stroke="#4f9481" stroke-width="14" stroke-linecap="round" d="M-118 -29v32M118 -29v32"/></g>${note(85, 148, -21)}${note(404, 99, 19, "#cf663c")}${note(143, 66, 12, "#dc9c28")}<path fill="#fff" d="M66 189l6 15 15 5-15 5-6 15-6-15-15-5 15-5M425 125l5 13 13 5-13 5-5 13-5-13-13-5 13-5"/></svg>`;
+    const dances = ["Весёлый", "Грустный", "Спокойный"];
+    function dancer(k) {
+      const [x, y, angle, arms, legs, shirt, floor] = [
+        [
+          72,
+          34,
+          -10,
+          "M59 66L40 52 34 31M86 63L105 48 112 26",
+          "M64 96L47 124 30 115M83 96L101 109 122 95",
+          "#d95833",
+          "#ffdfb6",
+        ],
+        [
+          69,
+          48,
+          13,
+          "M58 77Q43 88 47 108M88 77Q101 88 99 108",
+          "M66 109L61 141H51M81 109L85 141H95",
+          "#4d79b5",
+          "#dce9ff",
+        ],
+        [
+          78,
+          43,
+          6,
+          "M60 75Q37 90 18 68M89 75Q109 67 122 48",
+          "M67 106L57 139H47M81 105L96 137H107",
+          "#278b75",
+          "#d5ede4",
+        ],
+      ][k];
+      return `<g><ellipse cx="74" cy="148" rx="45" ry="5" fill="#254e4922"/><circle cx="74" cy="78" r="63" fill="${floor}"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${legs}" stroke="#28485a" stroke-width="12"/><path d="${arms}" stroke="#974d32" stroke-width="11"/><path d="${arms}" stroke="#ffbf90" stroke-width="9"/></g><path fill="${shirt}" d="M56 ${y + 24}Q74 ${y + 15} 92 ${y + 24}l5 39Q75 ${y + 72} 51 ${y + 63}Z"/><g transform="translate(${x} ${y}) rotate(${angle})"><circle r="25" fill="#613c35"/><circle cy="3" r="23" fill="#ffbf90"/><path fill="#613c35" d="M-24 0Q-25 -25 0 -25Q25 -26 24 1Q15 -4 9 -15Q-2 -3 -24 0"/><g stroke="#452e30" stroke-width="3" fill="none" stroke-linecap="round"><path d="${k === 2 ? "M-14 3q4 5 8 0M6 3q4 5 8 0" : "M-9 3v2M9 3v2"}"/><path d="${["M-7 12q7 10 14 0", "M-6 16q6 -7 12 0", "M-5 13q5 4 10 0"][k]}"/></g></g></g>`;
+    }
+    function danceCards() {
+      return (
+        '<div class="dances">' +
+        dances
+          .map((name, k) =>
+            btn(
+              `<svg viewBox="0 0 148 160" aria-hidden="true">${dancer(k)}</svg>${name}`,
+              "pickDance(this," + k + ")",
+              "dance",
+            ),
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function pickDance(b, k) {
+      app.querySelectorAll(".dance").forEach((x) => {
+        x.classList.toggle("selected", x === b);
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      say(
+        [
+          "Можно подпрыгнуть и поднять руки.",
+          "Можно опустить плечи и шагать медленно.",
+          "Можно плавно покачиваться и вести руками.",
+        ][k],
+      );
+    }
+    function completeActivity() {
+      n = data[id][3];
+      round();
+    }
+    function rejectChoice(b) {
+      b.disabled = true;
+      b.classList.remove("selected");
+      b.classList.add("wrong");
+    }
+    function watch(m) {
+      let attempts = 0,
+        job;
+      const reset = () => {
+        clearTimeout(job);
+        attempts = 0;
+        m.removeAttribute("data-failed");
+        if (!app.querySelector("[data-failed]"))
+          $("trouble")?.replaceChildren();
+      };
+      m.addEventListener("loadeddata", reset);
+      m.onerror = () => {
+        if (
+          !m.isConnected ||
+          !m.error ||
+          m.error.code === 1 ||
+          !m.getAttribute("src")
+        )
+          return;
+        clearTimeout(job);
+        const src = m.src,
+          seek = m.currentTime || 0;
+        m.dataset.failed = "1";
+        function retry() {
+          if (!m.isConnected || m.src !== src || !m.error) return;
+          const resume =
+            m.dataset.wanted === "1" && !document.querySelector("dialog[open]");
+          m.addEventListener(
+            "loadedmetadata",
+            () => {
+              if (seek && m.src === src) m.currentTime = seek;
+            },
+            { once: true },
+          );
+          m.load();
+          if (resume) resumeMedia(m);
+        }
+        if (attempts < 2) {
+          $("trouble").textContent = "Повторяем загрузку…";
+          job = setTimeout(retry, [500, 1500][attempts++]);
+        } else {
+          if (id >= 7 && ticker) freeze();
+          const out = $("trouble");
+          out.textContent = "Запись не загрузилась. ";
+          const b = document.createElement("button");
+          b.textContent = "Загрузить ещё раз";
+          b.onclick = () => {
+            out.replaceChildren();
+            media()
+              .filter((x) => x.error)
+              .forEach((x) => x.load());
+            if (id === 0 && selected >= 0) clip(selected);
+            else if (id >= 7 && !ticker && phase !== 2) runClock();
+          };
+          out.append(b);
+        }
+      };
+    }
     function art(i) {
+      if (i === 2)
+        return `<div class="art" style="background:#fae3d6"><svg viewBox="0 0 300 165" aria-hidden="true">${[0, 1, 2].map((k) => '<g transform="translate(' + (k * 96 + 3) + ' 28) scale(.68)">' + dancer(k) + "</g>").join("")}</svg></div>`;
       let pic = [
         '<g transform="rotate(-7 135 83)"><rect x="72" y="38" width="132" height="94" rx="16" fill="#374c54"/><rect x="82" y="48" width="112" height="74" rx="10" fill="#fff4db"/><path fill="#f1854e" d="M125 64L159 85 125 106Z"/></g>' +
           note(220, 111, 12, "#ce6032"),
@@ -866,7 +1043,7 @@
       [
         "Дыхательная гимнастика",
         "Дыхание по квадрату, свечки и скручивания.",
-        "Покажите три видеоупражнения по очереди. Повтор включён по умолчанию. Остановить показ можно кнопкой паузы на видео.",
+        "Покажите три видеоупражнения по очереди. Каждый ролик проигрывается один раз. Остановить показ можно кнопкой паузы на видео.",
         3,
       ],
       [
@@ -946,8 +1123,9 @@
       if ($("feedback")) $("feedback").textContent = t;
     }
     function resumeMedia(m) {
+      m.dataset.wanted = "1";
       m.play().catch((e) => {
-        if (e.name !== "AbortError" && m.isConnected)
+        if (e.name !== "AbortError" && m.isConnected && !m.error)
           say(
             "Не удалось начать воспроизведение. Проверьте файл и попробуйте ещё раз.",
           );
@@ -956,7 +1134,10 @@
     function stopActivity() {
       clearInterval(ticker);
       ticker = null;
-      media().forEach((m) => m.pause());
+      media().forEach((m) => {
+        m.dataset.wanted = "0";
+        m.pause();
+      });
     }
     function start() {
       n = 0;
@@ -967,7 +1148,7 @@
       return `<audio id="music" ${controls ? "controls" : ""} preload="metadata" src="${asset(file + ".mp3")}"></audio>`;
     }
     function movie(file, controls = true) {
-      return `<video id="film" ${$("repeat").checked ? "loop" : ""} playsinline preload="auto" ${controls ? "controls" : "muted"} src="${asset(file + ".webm")}"></video>`;
+      return `<video id="film" ${!controls && $("repeat").checked ? "loop" : ""} playsinline preload="auto" ${controls ? "controls" : "muted"} src="${asset(file + ".webm")}"></video>`;
     }
     const sub = ["Дыхание по квадрату", "Задуваем свечки", "Скручивания"];
     const cues = [
@@ -1020,11 +1201,9 @@
           "</div>";
       if (id === 2)
         body =
-          '<div class="visual">' +
-          art(2) +
-          "</div>" +
           audioTag(31 + n) +
-          "<p>Как хочется двигаться под эту музыку?</p>";
+          "<p>Какой танец подходит к музыке?</p>" +
+          danceCards();
       if (id === 3) {
         title = sub[n];
         desc = cues[n];
@@ -1042,16 +1221,10 @@
         desc = "";
       }
       renderView(
-        `<div class="row top">${pos >= 0 ? btn("← К плану", "planner()") + "<strong>Урок · " + (pos + 1) + " из " + queue.length + "</strong>" : btn("← К упражнениям", "home()")}${btn("Ⅱ Пауза", "pauseLesson()")}${btn("Для педагога", "pauseLesson(true)")}</div><section class="stage"><div class="tag">${id === 8 ? "Круг " + (n + 1) + " из 4" : count > 1 ? n + 1 + " из " + count : "Созвучие"}</div><h1>${title}</h1>${desc ? "<p>" + desc + "</p>" : ""}${body}<div role="status" id="feedback" class="feedback"></div>${id >= 7 ? "" : '<div class="row">' + (n ? btn("← Назад", "n--;round()") : "") + btn(n === count - 1 ? "Завершить" : "Дальше →", "n++;round()", "primary") + "</div>"}</section>`,
+        `<div class="row top">${pos >= 0 ? btn("← К плану", "planner()") + "<strong>Урок · " + (pos + 1) + " из " + queue.length + "</strong>" : btn("← К упражнениям", "home()")}${btn("Для педагога", "pauseLesson(true)")}</div><section class="stage"><div class="tag">${id === 8 ? "Круг " + (n + 1) + " из 4" : count > 1 ? n + 1 + " из " + count : "Созвучие"}</div><h1>${title}</h1>${desc ? "<p>" + desc + "</p>" : ""}${body}<div id="trouble" role="status"></div><div role="status" id="feedback" class="feedback"></div>${id >= 7 ? "" : '<div class="row">' + (n ? btn("← Назад", "n--;round()") : "") + btn(n === count - 1 ? "Завершить" : "Дальше →", "n++;round()", "primary") + "</div>"}</section>`,
       );
       syncVolume();
-      media().forEach(
-        (m) =>
-          (m.onerror = () => {
-            if (m.isConnected)
-              say("Не удалось открыть запись. Проверьте папку media.");
-          }),
-      );
+      media().forEach(watch);
       if (id === 0) {
         const film = $("film"),
           music = $("music");
@@ -1075,6 +1248,8 @@
       if (id >= 7) paint();
     }
     function clip(i) {
+      if (i >= 0 && app.querySelectorAll(".variant")[mix.indexOf(i)]?.disabled)
+        return;
       stopActivity();
       say("");
       selected = i;
@@ -1083,9 +1258,12 @@
         .forEach((b, k) => b.classList.toggle("selected", mix[k] === i));
       let f = $("film"),
         a = $("music");
+      if (f.error) f.load();
       f.currentTime = 0;
       if (i >= 0) {
-        a.src = asset("музыка" + (i + 1) + ".mp3");
+        const next = asset("музыка" + (i + 1) + ".mp3");
+        if (a.getAttribute("src") !== next || a.error) a.src = next;
+        else a.currentTime = 0;
         resumeMedia(a);
       }
       resumeMedia(f);
@@ -1093,6 +1271,10 @@
     function answer() {
       if (selected < 0) return say("Сначала выберите мелодию.");
       stopActivity();
+      if (selected !== n) {
+        rejectChoice(app.querySelectorAll(".variant")[mix.indexOf(selected)]);
+        selected = -1;
+      }
       say(
         selected === n
           ? "Верно! Что общего у музыки и сюжета?"
@@ -1103,6 +1285,7 @@
       app
         .querySelectorAll(".choice")
         .forEach((x) => x.classList.toggle("selected", x === b));
+      if (i !== [1, 3, 0][n]) rejectChoice(b);
       say(
         i === [1, 3, 0][n]
           ? "Совпало! Что помогло узнать настроение?"
@@ -1185,10 +1368,10 @@
           controls += btn("Следующий круг →", "n++;round()", "primary");
         controls += btn(
           draw ? "Завершить упражнение" : "Завершить обсуждение",
-          "n=data[id][3];round()",
+          "completeActivity()",
           draw || n === 3 ? "primary" : "",
         );
-        controls += btn("Повторить", "round()");
+        if (draw) controls += btn("Повторить", "round()");
       } else {
         controls += btn(
           ticker ? "Ⅱ Пауза" : started ? "▶ Продолжить" : "▶ Включить музыку",
